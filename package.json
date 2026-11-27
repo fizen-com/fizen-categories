@@ -1,6 +1,6 @@
 {
   "name": "fizen-categories",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Categories for Polish bank transactions: what the money was for, the merchant behind a card payment, tidy counterparty names. Rules, no AI, no dependencies. Works with the Fizen API and any bank data.",
   "license": "Apache-2.0",
   "author": "FIZEN Sp. z o.o. (https://fizen.com)",

@@ -70,7 +70,27 @@ for (const t of response.transactions) {
 
 Dla rachunku firmy podaj `{ business: true }` jako drugi argument.
 
-### Własne rachunki
+### Cała lista, tak jak w Fizen
+
+`categorizeAll` daje ten sam wynik co aplikacje Fizen: wie, które rachunki należą do użytkownika, więc przelewy między nimi nie są ani wpływem, ani wydatkiem, i rozpoznaje po kwotach podzieloną płatność (MPP), którą bank przysłał bez żadnych opisów.
+
+```ts
+import { categorizeAll } from "fizen-categories";
+
+const out = categorizeAll(transactions, {
+  // rachunki, z których pochodzą transakcje: `id` to to, co transakcja podaje w `accountId`
+  accounts: [
+    { id: "acc-1", iban: "PL61109010140000071219812874", holder: "JAN KOWALSKI" },
+    { id: "acc-2", iban: "PL45114011080000123456001003", vatAccount: true }, // rachunek VAT firmy
+  ],
+  business: true, // rachunki firmy
+});
+// każda transakcja dostaje `category`; przeniesienia VAT także `vat: true`, a `vatFor` wskazuje płatność, z której VAT pochodzi
+```
+
+Każda transakcja potrzebuje `id`, `accountId`, `bookedAt` (`RRRR-MM-DD`), `counterparty`, `title` i `amount: { minor, currency }`; `counterpartyIban`, gdy bank go podaje. Transakcji z ustawionym `categoryBy` (kategorię wybrał użytkownik) reguły podzielonej płatności nie zmieniają.
+
+### Własne rachunki, pojedynczo
 
 To, czy przelew przenosi pieniądze między rachunkami tej samej osoby, zależy od tego, które rachunki są jej, więc biblioteka o nie pyta:
 

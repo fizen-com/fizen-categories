@@ -76,7 +76,27 @@ for (const t of response.transactions) {
 
 For a company's account, pass `{ business: true }` as the second argument.
 
-### Your own accounts
+### A whole list, as Fizen does it
+
+`categorizeAll` gives the same result as Fizen's own apps: it knows which accounts are the user's, so moves between them are neither income nor spending, and it reads split payments (MPP) a bank sent with nothing in them by their amounts.
+
+```ts
+import { categorizeAll } from "fizen-categories";
+
+const out = categorizeAll(transactions, {
+  // the accounts the transactions come from: `id` is what each transaction names in `accountId`
+  accounts: [
+    { id: "acc-1", iban: "PL61109010140000071219812874", holder: "JAN KOWALSKI" },
+    { id: "acc-2", iban: "PL45114011080000123456001003", vatAccount: true }, // a company's VAT account
+  ],
+  business: true, // a company's accounts
+});
+// each transaction gets `category`; VAT moves also `vat: true`, and `vatFor` names the payment the VAT came from
+```
+
+Each transaction needs `id`, `accountId`, `bookedAt` (`YYYY-MM-DD`), `counterparty`, `title` and `amount: { minor, currency }`; `counterpartyIban` when the bank gives it. A transaction with `categoryBy` set (the user chose its category) is left as it is by the split payment rules.
+
+### Your own accounts, one by one
 
 Whether a transfer moves money between the user's own accounts depends on which accounts are theirs, so the package asks:
 
