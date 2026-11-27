@@ -1,0 +1,61 @@
+{
+  "name": "fizen-categories",
+  "version": "0.1.0",
+  "description": "Categories for Polish bank transactions: what the money was for, the merchant behind a card payment, tidy counterparty names. Rules, no AI, no dependencies. Works with the Fizen API and any bank data.",
+  "license": "Apache-2.0",
+  "author": "FIZEN Sp. z o.o. (https://fizen.com)",
+  "homepage": "https://github.com/fizen-com/fizen-categories#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fizen-com/fizen-categories.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fizen-com/fizen-categories/issues"
+  },
+  "keywords": [
+    "fizen",
+    "open-banking",
+    "psd2",
+    "bank-transactions",
+    "categorization",
+    "categories",
+    "transaction-categorization",
+    "merchant",
+    "poland",
+    "polish-banks",
+    "mpp",
+    "split-payment"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,0 +1,40 @@
+name: Release
+
+# Push a tag vX.Y.Z after `npm publish` of the same version (npm publishing needs the maintainer's 2FA).
+# This workflow checks npm has that version and creates the GitHub release with the CHANGELOG entry.
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Check the tag, package.json and npm agree on the version
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          test "$(node -p 'require("./package.json").version')" = "$VERSION"
+          test "$(npm view "fizen-categories@$VERSION" version)" = "$VERSION" || {
+            echo "fizen-categories@$VERSION is not on npm yet: run npm publish first"; exit 1; }
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          NOTES="$(awk -v v="## $VERSION " 'index($0, v) == 1 {on=1; next} /^## / {on=0} on' CHANGELOG.md)"
+          gh release create "$GITHUB_REF_NAME" --title "fizen-categories $VERSION" --notes "$NOTES"
